@@ -55,7 +55,7 @@ export async function submitRegistration(
 ): Promise<{ ok: boolean; data: RegisterResult }> {
 	const res = await fetch("/api/auth/register", {
 		method: "POST",
-		headers: { "Content-Type": "application/json" },
+		headers: { "Content-Type": "application/json", "x-setup-code": String(form.get("setupCode") ?? "").trim() },
 		body: JSON.stringify(
 			payload.firstRun
 				? {

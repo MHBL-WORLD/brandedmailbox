@@ -1,6 +1,6 @@
 # Interface languages
 
-Mailflare has 34 interface languages; English is the default. This page lists them and shows contributors how to add one.
+Mailflare has 34 interface languages; Dutch is the default for new visitors. This page lists them and shows contributors how to add one.
 
 ## Change language
 

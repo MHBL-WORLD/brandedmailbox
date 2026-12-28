@@ -92,6 +92,7 @@ export default async function HomePage() {
               {t("home.subheadline")}
             </p>
             <HomeHeroActions />
+            <a className="mt-5 w-fit text-blue-800 underline" href="https://github.com/MHBL-WORLD/brandedmailbox">Broncode op GitHub</a>
           </div>
 
           <div className="relative min-h-[520px] overflow-hidden rounded-[2rem] border border-neutral-100 shadow-[0_24px_70px_-45px_rgba(30,64,175,0.55)]">

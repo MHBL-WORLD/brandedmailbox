@@ -24,6 +24,10 @@ import { isAppAvailable } from "@/lib/apps/availability";
 import { ensureBookingUsername } from "@/lib/booking/username";
 
 export async function POST(request: Request) {
+	const setupCode = process.env.BRANDEDMAILBOX_SETUP_CODE;
+	if (setupCode && request.headers.get("x-setup-code") !== setupCode) {
+		return NextResponse.json({ error: "Vul de juiste installatiecode in." }, { status: 403 });
+	}
 	const env = getEnv();
 	const db = getDb(env);
 	if (await hasAdminAccount(env)) {

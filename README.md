@@ -1,242 +1,73 @@
-<img src="public/icon-192.png" alt="Mailflare" width="96" />
+<div align="center">
 
+# BrandedMailbox
 
-# Mailflare
+Lees en verstuur e-mail met je bestaande adres. Beheer ook je agenda, contacten en bestanden.
 
-_(previously hieunc229/mailflare)_
+[![Licentie AGPL-3.0](https://img.shields.io/badge/licentie-AGPL--3.0-blue)](LICENSE)
+[![Nederlands](https://img.shields.io/badge/standaardtaal-Nederlands-orange)](docs/localization.md)
 
-Mailflare is a self-hosted alternative to Google Workspace, deploy to Cloudflare, Vercel or Docker. Comes with apps like **Email** with custom domains, **Calendar, Drive, Booking, Calls** with **built-in AI agents**. Or use [skills](#skills) to create your own apps and features
+[Mail koppelen](#je-mail-koppelen) · [Zelf installeren](#zelf-installeren) · [Documentatie](docs/README.md)
 
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="screenshots/1.png">
+  <img src="docs/postvak.gif" alt="Korte demonstratie van de oorspronkelijke Mailflare-interface" width="600">
+</picture>
 
+[Stilstaand beeld van het postvak](screenshots/1.png) · [Volledige oorspronkelijke demo](docs/demo.mp4)
 
-**Don't want to manage a deployment?** Try [Cowork.inc](https://cowork.inc?ref=github), official managed Mailflare platform with high-deliverability email.
+</div>
 
-<table>
-  <tr>
-    <td align="center"><img src="screenshots/1.png" alt="Inbox" width="320"><br>Inbox</td>
-    <td align="center"><img src="screenshots/2.png" alt="Manage domains" width="320"><br>Domains</td>
-    <td align="center"><img src="screenshots/3.png" alt="Manage inboxes" width="320"><br>Mailboxes</td>
-  </tr>
-  <tr>
-    <td align="center"><img src="screenshots/4.png" alt="Calendar" width="320"><br>Calendar</td>
-    <td align="center"><img src="screenshots/5.png" alt="Booking" width="320"><br>Booking</td>
-    <td align="center"><img src="screenshots/6.png" alt="Drive" width="320"><br>Drive</td>
-  </tr>
-</table>
+## Je mail koppelen
 
-## Skills
+1. Log in met het account dat je van de beheerder hebt gekregen.
+2. Open het accountmenu en kies **Nog een account toevoegen**.
+3. Kies Gmail of **Andere provider (IMAP/SMTP)**. Vul je e-mailadres en het app-wachtwoord van je provider in. Vul zo nodig de servernamen, poorten en beveiligingsinstellingen van je provider in.
+4. Kies **Koppelen**. Controleer of je berichten ziet voordat je mail verstuurt.
 
-Teach your AI agent to work with Mailflare ([Agent Skills](skills/README.md)):
+Je provider bewaart het origineel. De installatie bewaart een gedeeltelijke kopie en versleutelt de inloggegevens. Berichten die je verplaatst of verwijdert kunnen ook bij je provider veranderen. Gebruik alleen een installatie waarvan je de beheerder vertrouwt.
 
-| Skill | Use it for |
-| --- | --- |
-| `create` | Say what you want. Your agent builds it as a plugin. |
-| `deploy` | Put Mailflare online, update it and install plugins. |
-| `manage` | Domains, mailboxes, accounts, plugins and backups. |
+```mermaid
+flowchart LR
+  A[Je mailprovider] -->|IMAP| B[BrandedMailbox]
+  B -->|SMTP| A
+  B --> C[Privéopslag en database]
+```
+
+## Zelf installeren
+
+Gebruik Node.js 24 en npm. Bouw de Vercel-versie vanuit de hoofdmap.
 
 ```bash
-npx skills add coworkinc/skills
+git clone https://github.com/MHBL-WORLD/brandedmailbox.git
+cd brandedmailbox
+npm ci
+npm run build:vercel
 ```
 
-## Features
+Koppel op Vercel een eigen PostgreSQL-database en een **privé** Blob-store. Stel vóór publicatie drie verschillende willekeurige geheimen in. Bewaar ze buiten Git.
 
-Mailflare has a built-in AI agent and MCP (Model Context Protocol) support to work with your AI Agents
+- `CRON_SECRET` beschermt de geplande taken.
+- `MAILFLARE_ENCRYPTION_KEY` versleutelt de mailwachtwoorden. Bewaar een veilige reservekopie. Bij verlies moet iedereen opnieuw koppelen.
+- `BRANDEDMAILBOX_SETUP_CODE` beschermt de eerste registratie. Zonder deze variabele kan de eerste bezoeker beheerder worden.
 
-It is modular. The default apps are Email, Calendar, Contacts, Booking, Drive and Video calls. Add or remove apps, or ask your AI agent to build a new one with [skills](#skills).
+Open na het deployen `/setup`. Maak het beheerdersaccount aan met een eigen hersteladres. Volg de [Vercel-handleiding](docs/deploy-vercel.md) voor de planning en de [providerinstellingen](docs/providers.md) voor mail op je eigen domein.
 
-Below are apps and plugins available
+<details><summary>Moet ik mijn domein verhuizen?</summary>
 
-<details>
-<summary><strong>Apps</strong></summary>
-
-| App | What you get |
-| --- | --- |
-| [Email](https://github.com/coworkinc/plugin-app-email) | Personal or shared mailboxes on your domain, with access you control. |
-| [Calendar](https://github.com/coworkinc/plugin-app-calendar) | Repeating events with time zones. Attendees get email invitations. |
-| [Contacts](https://github.com/coworkinc/plugin-app-contacts) | An address book that fills itself from your mail. |
-| [Booking](https://github.com/coworkinc/plugin-app-booking) | A public link so anyone can book a free time on your calendar. |
-| [Drive](https://github.com/coworkinc/plugin-app-drive) | Store and share files. |
-| [Video calls](https://github.com/coworkinc/plugin-app-calls) | Add a meeting link to any event. |
-| [Launcher](https://github.com/coworkinc/plugin-app-launcher) | One home screen for all your apps. |
-| [Email accounts](https://github.com/coworkinc/plugin-email-client) | Add Gmail or any other IMAP/SMTP email and use it in your inbox. |
+Voor een bestaand IMAP/SMTP-account hoef je de MX-records niet te wijzigen. Voor nieuwe mailboxen op een eigen domein moet je de bezorging apart instellen.
 
 </details>
 
-<details>
-<summary><strong>Plugins</strong></summary>
+<details><summary>Werkt elk e-mailadres?</summary>
 
-Plugins add to Mailflare. Turn them on or off in Admin.
-
-| Type | Available |
-| --- | --- |
-| Send and receive mail | [Cloudflare Email](https://github.com/coworkinc/plugin-email-cloudflare), [Resend](https://github.com/coworkinc/plugin-email-resend), [Amazon SES](https://github.com/coworkinc/plugin-email-ses), [SMTP](https://github.com/coworkinc/plugin-email-smtp), [IMAP](https://github.com/coworkinc/plugin-email-imap) |
-| Email extras | [Read receipts](https://github.com/coworkinc/plugin-email-tracking), [conversation notes](https://github.com/coworkinc/plugin-email-notes), [unified inbox](https://github.com/coworkinc/plugin-email-unified-inbox) |
-| Databases | [Cloudflare D1](https://github.com/coworkinc/plugin-db-d1) (default), [PostgreSQL](https://github.com/coworkinc/plugin-db-postgres) ([postgres.js](https://github.com/coworkinc/plugin-db-postgres-js)), [MySQL](https://github.com/coworkinc/plugin-db-mysql), [Neon](https://github.com/coworkinc/plugin-db-neon), [PlanetScale](https://github.com/coworkinc/plugin-db-planetscale), [Turso / libSQL](https://github.com/coworkinc/plugin-db-libsql), [PGlite](https://github.com/coworkinc/plugin-db-pglite). Works with Supabase, TiDB and more ([databases](docs/databases.md)). |
-| File storage | [Cloudflare R2](https://github.com/coworkinc/plugin-storage-r2) (default), [Backblaze B2](docs/deployment.md#object-storage-r2-backblaze-b2-or-aws-s3), [AWS S3](docs/deployment.md#object-storage-r2-backblaze-b2-or-aws-s3) |
-| Video calls | [Cloudflare Realtime](https://github.com/coworkinc/plugin-calls-cloudflare), [Jitsi Meet](https://github.com/coworkinc/plugin-calls-jitsi) |
+De provider moet IMAP en SMTP met een wachtwoord of app-wachtwoord toestaan. Accounts die uitsluitend OAuth vereisen werken niet via dit formulier.
 
 </details>
 
-Mailflare supports 34 languages: English, Português (Brasil), Português (Portugal), Español, Français, Deutsch, Italiano, Nederlands, Polski, Українська, Русский, Türkçe, 中文（简体）, 日本語, 한국어, Bahasa Indonesia, Bahasa Melayu, Tiếng Việt, ไทย, हिन्दी, বাংলা, मराठी, తెలుగు, தமிழ், ગુજરાતી, ಕನ್ನಡ, മലയാളം, ਪੰਜਾਬੀ, සිංහල, Kiswahili, Hausa, plus العربية, اردو and فارسی (right-to-left).
+## Herkomst en licentie
 
-## Deployment
-
-<details>
-<summary><strong>Deploy to Cloudflare</strong></summary>
-
-You need:
-
-- A Cloudflare account with your domain on it.
-- A Cloudflare API token for `CF_TOKEN` (**required**). [Create it here](https://dash.cloudflare.com/?to=/:account/api-tokens&permissionGroupKeys=%5B%7B%22key%22%3A%225df633d6b41c42bcaf5b4a62b9d14b64%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22dc44f27f48ab405392a5f69fe822bd01%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22e4589eb09e63436686cd64252a3aebeb%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22c4df38be41c247b3b4b7702e76eadae0%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%2279b3ec0d10ce4148a8f8bdc0cc5f97f2%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%223030687196b94b638145a3953da2b699%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%224755a26eedb94da69e1066d98aa820be%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22c8fed203ed3043cba015a93ad1616f1f%22%2C%22type%22%3A%22read%22%7D%5D&name=mailflare-runtime) with the permissions already filled in, or add them yourself:
-  - All accounts: Email Sending:Edit, DNS Settings:Edit, Email Routing Addresses:Edit
-  - All zones: DNS Settings:Edit, Email Routing Rules:Edit, Zone Settings:Edit, DNS:Edit
-
-Steps:
-
-1. Click the button below. Keep the app name `mailflare`, or the app breaks.
-2. Add your `CF_TOKEN` when asked.
-3. Open the app at `/setup` and create your admin account.
-4. Add a domain from the same Cloudflare account.
-5. Create your first mailbox and send it a test message.
-
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/coworkinc/mailflare)
-
-Details: [Cloudflare guide](docs/deploy-cloudflare.md). Problems: [troubleshooting](docs/troubleshooting.md).
-
-</details>
-
-<details>
-<summary><strong>Deploy to Vercel</strong></summary>
-
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fcoworkinc%2Fmailflare&env=CRON_SECRET&envDescription=See%20docs%2Fdeploy-vercel.md&envLink=https%3A%2F%2Fgithub.com%2Fcoworkinc%2Fmailflare%2Fblob%2Fmain%2Fdocs%2Fdeploy-vercel.md)
-
-| Need | Options |
-| --- | --- |
-| Database | A hosted one, such as Turso from the Vercel Marketplace |
-| Storage | Vercel Blob (**must be private**; check the [free limits](docs/deploy-vercel.md#storage)), AWS S3 or Backblaze B2 |
-| Queues | Vercel Queues (beta) |
-| Receiving mail | [Email relay Worker](deploy/cloudflare-email-relay/README.md), Resend or Amazon SES |
-
-The Hobby plan is for non-commercial use. After deploying, add the database and storage, then start the [five-minute schedule](docs/deploy-vercel.md#five-minute-schedule). Keep the database in the same region as the functions, or [first setup](docs/deploy-vercel.md#first-setup) can take many minutes.
-
-Next: [Vercel guide](docs/deploy-vercel.md).
-
-</details>
-
-<details>
-<summary><strong>Self-host with Docker</strong></summary>
-
-Runs as one container on any server, with SQLite and local files.
-
-```bash
-git clone https://github.com/coworkinc/mailflare && cd mailflare
-cp .env.docker.example .env.docker
-docker compose up -d --build
-```
-
-Edit `.env.docker` first to set how mail is received and sent. To skip the build, use the prebuilt image: `docker compose -f docker-compose.image.yml up -d`.
-
-Next: [self-hosting guide](docs/deploy-docker.md).
-
-</details>
-
-<details>
-<summary><strong>Deploy with an AI agent</strong></summary>
-
-Paste this into an AI agent that has terminal access (Claude Code, Codex, Cursor and similar):
-
-```text
-Install Mailflare for me from https://github.com/coworkinc/mailflare.
-
-1. Read README.md and the guides in docs/ first.
-2. Ask me these, one at a time. Offer the default (first option) and let me choose:
-   - Where to deploy: Cloudflare (default), Docker or Vercel.
-   - Database: Cloudflare D1 (default), PostgreSQL, MySQL, Turso or SQLite.
-   - File storage: Cloudflare R2 (default), Backblaze B2 or AWS S3.
-   - Receiving mail: Cloudflare Email (default), Resend or Amazon SES.
-   - Sending mail: Resend (default), Amazon SES or Cloudflare Email.
-   - Apps and plugins to keep. Default is all.
-3. If the host needs tokens, tell me exactly which ones and send me the link to
-   create each. On Cloudflare that is two: a deploy token (for Wrangler, permissions
-   in docs/deploy-cloudflare.md) and a runtime token for CF_TOKEN (use the "Create it
-   here" link in the README). Ask me to paste them using a secret input, then fill
-   them in yourself. Never print them, commit them, or pass them as command arguments.
-4. Deploy with my choices. Keep the Worker name exactly "mailflare" on Cloudflare.
-   Do not run remote database migrations yourself. The /setup page does that.
-5. Give me the app URL and anything I still need to do. I will open /setup, create
-   the admin account and connect my domain.
-```
-
-Token permissions: [deployment guide](docs/deploy-cloudflare.md#deploy-with-an-ai-coding-agent).
-
-</details>
-
-<details>
-<summary><strong>Local development</strong></summary>
-
-```bash
-cp .dev.vars.example .dev.vars
-npm install
-npm run db:migrate:local
-npm run dev
-```
-
-Add your Cloudflare credentials to `.dev.vars`, then open [localhost:3000](http://localhost:3000).
-
-| Command | What it does |
-| --- | --- |
-| `npm run db:seed` | Load sample data (the app must be running) |
-| `npm run build` | Build the Worker |
-| `npm run deploy` | Build and deploy |
-| `npm run lint` | Lint |
-
-A schema change needs a migration for each database type. See [migrations](docs/databases.md#migrations).
-
-</details>
-
-## Documentation
-
-### Using Mailflare
-
-- [Getting started](docs/usage/getting-started.md)
-- [Writing and sending email](docs/usage/email.md)
-- [Organizing your mail](docs/usage/organize.md)
-- [Contacts](docs/usage/contacts.md)
-- [Calendar](docs/usage/calendar.md)
-- [Calendar and contacts sync](docs/caldav-carddav.md)
-- [Booking pages](docs/usage/booking.md)
-- [Drive](docs/usage/drive.md)
-- [Account security](docs/usage/account-security.md)
-- [Mail apps](docs/usage/mail-apps.md)
-- [Managing people and mailboxes](docs/usage/admin-users.md)
-- [Backup and restore](docs/usage/admin-backups.md)
-
-### Setup and reference
-
-- [Deployment and configuration](docs/deployment.md)
-- [Deploying to Cloudflare](docs/deploy-cloudflare.md)
-- [Self-hosting with Docker](docs/deploy-docker.md)
-- [Deploying to Vercel](docs/deploy-vercel.md)
-- [Databases](docs/databases.md)
-- [Sending and receiving providers](docs/providers.md)
-- [Cloudflare mail](docs/provider-cloudflare.md)
-- [Resend](docs/provider-resend.md)
-- [Amazon SES](docs/provider-ses.md)
-- [Troubleshooting](docs/troubleshooting.md)
-- [Importing from Google Takeout](docs/import.md)
-- [Email assistant and MCP](docs/email-assistant-and-mcp.md)
-- [Spam protection](docs/spam-protection.md)
-- [Promotions and subscriptions](docs/promotions.md)
-- [Bounce and complaint suppression list](docs/deliverability.md)
-- [DMARC aggregate reports](docs/dmarc-reports.md)
-- [MTA-STS and TLS reports](docs/mta-sts.md)
-- [Security notes](docs/security.md)
-- [API and integrations](docs/api.md)
-- [Interface languages](docs/localization.md)
-
-## License
-
-See [LICENSE](LICENSE).
+Nederlandse bewerking door MHBL-WORLD van [Mailflare](https://github.com/coworkinc/mailflare), voorheen hieunc229/mailflare. De oorspronkelijke auteurs behouden hun rechten. Zie de [AGPL-3.0-licentie](LICENSE), [oorspronkelijke Engelstalige handleiding](README.en.md) en [afspraken over toegankelijkheid](ACCESSIBILITY.md).
 
 ## Jason Mohab-Ali
 
@@ -255,27 +86,27 @@ See [LICENSE](LICENSE).
 
 <!-- jason-projects:start -->
 
-## More projects by Jason Mohab-Ali
+## Meer projecten van Jason Mohab-Ali
 
 | [AI Buildprint](https://aibuildprint.nl) | [Prestige Player](https://github.com/Jasonmohab-ali/prestige-player) |
 | :---: | :---: |
-| <a href="https://aibuildprint.nl"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/Jasonmohab-ali/anti-slop-nl/a8d215836973904af6789e1c68da430fc8729b07/docs/images/screens/ai-buildprint.png"><img src="https://raw.githubusercontent.com/Jasonmohab-ali/anti-slop-nl/a8d215836973904af6789e1c68da430fc8729b07/docs/images/screens/ai-buildprint.gif" alt="Follow a quote request from input through review to the result." width="420"></picture></a> | <a href="https://github.com/Jasonmohab-ali/prestige-player"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/Jasonmohab-ali/anti-slop-nl/a8d215836973904af6789e1c68da430fc8729b07/docs/images/screens/prestige-player.png"><img src="https://raw.githubusercontent.com/Jasonmohab-ali/prestige-player/1c5632268c1dbc83f652e33fc093d13f0b641ff3/docs/images/demo.gif" alt="Search captions, pick a chapter and switch player styles." width="420"></picture></a> |
+| <a href="https://aibuildprint.nl"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/Jasonmohab-ali/anti-slop-nl/a8d215836973904af6789e1c68da430fc8729b07/docs/images/screens/ai-buildprint.png"><img src="https://raw.githubusercontent.com/Jasonmohab-ali/anti-slop-nl/a8d215836973904af6789e1c68da430fc8729b07/docs/images/screens/ai-buildprint.gif" alt="Volg een offerteaanvraag van invoer via controle naar resultaat." width="420"></picture></a> | <a href="https://github.com/Jasonmohab-ali/prestige-player"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/Jasonmohab-ali/anti-slop-nl/a8d215836973904af6789e1c68da430fc8729b07/docs/images/screens/prestige-player.png"><img src="https://raw.githubusercontent.com/Jasonmohab-ali/prestige-player/1c5632268c1dbc83f652e33fc093d13f0b641ff3/docs/images/demo.gif" alt="Zoek een woord in de ondertiteling, kies een hoofdstuk en wissel van spelerstijl." width="420"></picture></a> |
 
 | [AI Buildprint Studio](https://studio.aibuildprint.nl) | [AI Buildprint Agent](https://agent.aibuildprint.nl) |
 | :---: | :---: |
-| <a href="https://studio.aibuildprint.nl"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/Jasonmohab-ali/anti-slop-nl/a8d215836973904af6789e1c68da430fc8729b07/docs/images/screens/studio.png"><img src="https://raw.githubusercontent.com/Jasonmohab-ali/anti-slop-nl/a8d215836973904af6789e1c68da430fc8729b07/docs/images/screens/studio.gif" alt="Choose a quote builder and browse the sample apps in Studio." width="420"></picture></a> | <a href="https://agent.aibuildprint.nl"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/Jasonmohab-ali/anti-slop-nl/a8d215836973904af6789e1c68da430fc8729b07/docs/images/screens/agent.png"><img src="https://raw.githubusercontent.com/Jasonmohab-ali/anti-slop-nl/a8d215836973904af6789e1c68da430fc8729b07/docs/images/screens/agent.gif" alt="Switch between an email draft, an appointment and a quote." width="420"></picture></a> |
+| <a href="https://studio.aibuildprint.nl"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/Jasonmohab-ali/anti-slop-nl/a8d215836973904af6789e1c68da430fc8729b07/docs/images/screens/studio.png"><img src="https://raw.githubusercontent.com/Jasonmohab-ali/anti-slop-nl/a8d215836973904af6789e1c68da430fc8729b07/docs/images/screens/studio.gif" alt="Kies een offertetool en bekijk de voorbeeldapps van Studio." width="420"></picture></a> | <a href="https://agent.aibuildprint.nl"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/Jasonmohab-ali/anti-slop-nl/a8d215836973904af6789e1c68da430fc8729b07/docs/images/screens/agent.png"><img src="https://raw.githubusercontent.com/Jasonmohab-ali/anti-slop-nl/a8d215836973904af6789e1c68da430fc8729b07/docs/images/screens/agent.gif" alt="Wissel tussen een conceptmail, een afspraak en een offerte." width="420"></picture></a> |
 
 | [AI Buildprint MCP’s](https://aibuildprint.nl/gratis/mcp) | [Jason Mohab-Ali](https://jasonmohabali.nl) |
 | :---: | :---: |
-| <a href="https://aibuildprint.nl/gratis/mcp"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/Jasonmohab-ali/anti-slop-nl/a8d215836973904af6789e1c68da430fc8729b07/docs/images/screens/mcp.png"><img src="https://raw.githubusercontent.com/Jasonmohab-ali/anti-slop-nl/a8d215836973904af6789e1c68da430fc8729b07/docs/images/screens/mcp.gif" alt="Browse the MCP server introduction and the Notion link." width="420"></picture></a> | <a href="https://jasonmohabali.nl"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/Jasonmohab-ali/anti-slop-nl/a8d215836973904af6789e1c68da430fc8729b07/docs/images/screens/jason.png"><img src="https://raw.githubusercontent.com/Jasonmohab-ali/anti-slop-nl/a8d215836973904af6789e1c68da430fc8729b07/docs/images/screens/jason.gif" alt="Explore the Software and Cases menus on Jason’s website." width="420"></picture></a> |
+| <a href="https://aibuildprint.nl/gratis/mcp"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/Jasonmohab-ali/anti-slop-nl/a8d215836973904af6789e1c68da430fc8729b07/docs/images/screens/mcp.png"><img src="https://raw.githubusercontent.com/Jasonmohab-ali/anti-slop-nl/a8d215836973904af6789e1c68da430fc8729b07/docs/images/screens/mcp.gif" alt="Bekijk de uitleg over MCP-servers en de verwijzing naar Notion." width="420"></picture></a> | <a href="https://jasonmohabali.nl"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/Jasonmohab-ali/anti-slop-nl/a8d215836973904af6789e1c68da430fc8729b07/docs/images/screens/jason.png"><img src="https://raw.githubusercontent.com/Jasonmohab-ali/anti-slop-nl/a8d215836973904af6789e1c68da430fc8729b07/docs/images/screens/jason.gif" alt="Open de menu’s Software en Cases op de website van Jason." width="420"></picture></a> |
 
 | [Servicedesk](https://jasonmohabali.dev) | [SEOs.studio](https://seos.studio) |
 | :---: | :---: |
-| <a href="https://jasonmohabali.dev"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/Jasonmohab-ali/anti-slop-nl/a8d215836973904af6789e1c68da430fc8729b07/docs/images/screens/servicedesk.png"><img src="https://raw.githubusercontent.com/Jasonmohab-ali/anti-slop-nl/a8d215836973904af6789e1c68da430fc8729b07/docs/images/screens/servicedesk.gif" alt="Select automation and preview the start date question." width="420"></picture></a> | <a href="https://seos.studio"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/Jasonmohab-ali/anti-slop-nl/a8d215836973904af6789e1c68da430fc8729b07/docs/images/screens/seos.png"><img src="https://raw.githubusercontent.com/Jasonmohab-ali/anti-slop-nl/a8d215836973904af6789e1c68da430fc8729b07/docs/images/screens/seos.gif" alt="See a sample homepage score and the checks behind it." width="420"></picture></a> |
+| <a href="https://jasonmohabali.dev"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/Jasonmohab-ali/anti-slop-nl/a8d215836973904af6789e1c68da430fc8729b07/docs/images/screens/servicedesk.png"><img src="https://raw.githubusercontent.com/Jasonmohab-ali/anti-slop-nl/a8d215836973904af6789e1c68da430fc8729b07/docs/images/screens/servicedesk.gif" alt="Kies automatisering en bekijk de vraag over de gewenste startdatum." width="420"></picture></a> | <a href="https://seos.studio"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/Jasonmohab-ali/anti-slop-nl/a8d215836973904af6789e1c68da430fc8729b07/docs/images/screens/seos.png"><img src="https://raw.githubusercontent.com/Jasonmohab-ali/anti-slop-nl/a8d215836973904af6789e1c68da430fc8729b07/docs/images/screens/seos.gif" alt="Bekijk de voorbeeldscore van een homepage en de bijbehorende controles." width="420"></picture></a> |
 
 | [FirstReply.nl](https://firstreply.nl) | [1Creation.app](https://1creation.app) |
 | :---: | :---: |
-| <a href="https://firstreply.nl"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/Jasonmohab-ali/anti-slop-nl/a8d215836973904af6789e1c68da430fc8729b07/docs/images/screens/firstreply.png"><img src="https://raw.githubusercontent.com/Jasonmohab-ali/anti-slop-nl/a8d215836973904af6789e1c68da430fc8729b07/docs/images/screens/firstreply.gif" alt="See the demo inbox with sample conversations and customer details." width="420"></picture></a> | <a href="https://1creation.app"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/Jasonmohab-ali/anti-slop-nl/a8d215836973904af6789e1c68da430fc8729b07/docs/images/screens/1creation.png"><img src="https://raw.githubusercontent.com/Jasonmohab-ali/anti-slop-nl/a8d215836973904af6789e1c68da430fc8729b07/docs/images/screens/1creation.gif" alt="Explore a sample landing page and the workspace features." width="420"></picture></a> |
+| <a href="https://firstreply.nl"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/Jasonmohab-ali/anti-slop-nl/a8d215836973904af6789e1c68da430fc8729b07/docs/images/screens/firstreply.png"><img src="https://raw.githubusercontent.com/Jasonmohab-ali/anti-slop-nl/a8d215836973904af6789e1c68da430fc8729b07/docs/images/screens/firstreply.gif" alt="Bekijk de voorbeeldinbox met gesprekken en klantgegevens." width="420"></picture></a> | <a href="https://1creation.app"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/Jasonmohab-ali/anti-slop-nl/a8d215836973904af6789e1c68da430fc8729b07/docs/images/screens/1creation.png"><img src="https://raw.githubusercontent.com/Jasonmohab-ali/anti-slop-nl/a8d215836973904af6789e1c68da430fc8729b07/docs/images/screens/1creation.gif" alt="Bekijk de voorbeeldpagina en de onderdelen van de werkruimte." width="420"></picture></a> |
 
 [Prestige Player](https://github.com/Jasonmohab-ali/prestige-player) · [Big Buck Bunny](https://peach.blender.org/) © Blender Foundation · [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)
 

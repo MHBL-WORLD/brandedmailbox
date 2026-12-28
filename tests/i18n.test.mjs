@@ -157,10 +157,13 @@ test("provider server rendering uses initial locale and labels the native langua
 });
 
 test("root layout passes the same cookie locale to HTML and provider on first render", async () => {
+	const dutch = await i18n.renderLayout(undefined);
+	assert.match(dutch, /<html lang="nl"/);
+	assert.match(dutch, />Postvak IN<\/span>/);
 	const pt = await i18n.renderLayout("pt-BR");
 	assert.match(pt, /<html lang="pt-BR"/);
 	assert.match(pt, /<span>Entrada<\/span>/);
-	for (const value of [undefined, "bad"]) {
+	for (const value of ["en", "bad"]) {
 		const english = await i18n.renderLayout(value);
 		assert.match(english, /<html lang="en"/);
 		assert.match(english, />Inbox<\/span>/);
@@ -201,4 +204,16 @@ test("translations interpolate {vars}, keep unknown placeholders and default to 
 	assert.equal(i18n.translate({}, "navigation.inbox", { name: "x" }), "Inbox");
 	assert.equal(i18n.createTranslator("pt-BR", await i18n.loadMessages("pt-BR"))("navigation.inbox", { count: 2 }), "Entrada");
 	assert.equal(i18n.getDirection("en"), "ltr");
+});
+
+test("Dutch plugin catalogs cover the English messages and preserve placeholders", () => {
+	for (const plugin of ["email-client", "calls-cloudflare"]) {
+		const file = join(root, "packages", "plugin-" + plugin, "src", "strings.json");
+		if (!existsSync(file)) continue;
+		const { en, nl } = JSON.parse(readFileSync(file, "utf8"));
+		for (const [key, message] of Object.entries(en)) {
+			assert.ok(nl[key]?.trim(), plugin + ": " + key);
+			assert.deepEqual(nl[key].match(/\{\w+\}/g), message.match(/\{\w+\}/g), key);
+		}
+	}
 });

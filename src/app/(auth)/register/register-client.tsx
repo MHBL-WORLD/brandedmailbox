@@ -519,6 +519,10 @@ export function RegisterClient() {
           )}
 
           <div className="space-y-2">
+            <Label htmlFor="setupCode">Installatiecode (indien ingesteld)</Label>
+            <Input id="setupCode" name="setupCode" type="password" autoComplete="off" />
+          </div>
+          <div className="space-y-2">
             <Label htmlFor="resetEmail">{t("setup.recoveryEmail")}</Label>
             <Input
               id="resetEmail"

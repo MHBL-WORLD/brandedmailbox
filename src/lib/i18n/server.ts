@@ -5,7 +5,7 @@ import type { Locale, Messages } from "./types";
 
 /** The locale chosen in the preference cookie, for server code that must render in it. */
 export async function getRequestLocale() {
-	return resolveLocale((await cookies()).get(LOCALE_COOKIE)?.value);
+	return resolveLocale((await cookies()).get(LOCALE_COOKIE)?.value ?? "nl");
 }
 
 /** Server-side catalog load through the static assets binding; English when the catalog cannot be read. */
